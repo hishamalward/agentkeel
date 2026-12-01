@@ -108,12 +108,16 @@ cmd_done() {
   if [ "$(slot_of "$path")" != "-" ] && [ -x "$p/scripts/agent-slots" ]; then
     (cd "$p" && scripts/agent-slots release --worktree "$path")
   fi
+  local head; head=$(git -C "$path" rev-parse HEAD)
   git -C "$p" worktree remove ${force:+--force} "$path"
   local delete=-d
   # Squash merges have different commit IDs; content was checked before removing the tree.
   if [ -n "$force" ] || [ "$ahead" -gt 0 ]; then delete=-D; fi
   if [ -n "$branch" ]; then git -C "$p" branch "$delete" "$branch"; fi
-  if [ -n "$merged" ] && git -C "$p" ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+  # Without --force every path above proved the work is on the base. The remote branch goes too,
+  # but only when it has exactly this head: a remote with more commits is someone's unmerged work.
+  if [ -z "$force" ] && [ -n "$branch" ] && \
+     [ "$(git -C "$p" ls-remote --heads origin "$branch" 2>/dev/null | cut -f1)" = "$head" ]; then
     git -C "$p" push -q origin --delete "$branch" && echo "  removed origin/$branch"
   fi
   echo "✓ removed $path${branch:+ and branch $branch}"
@@ -178,6 +182,23 @@ SLOT
   git -C "$tmp/demo-hosted" rev-parse HEAD > "$tmp/gh-out"
   PATH="$tmp/bin:$PATH" "$BASH" "$SELF" "done" hosted >/dev/null
   [ ! -d "$tmp/demo-hosted" ] && ! git show-ref --verify --quiet refs/heads/feat/hosted || die "selftest: merged PR cleanup"
+
+  # the remote branch is removed with the stream, unless it has commits that this tree does not
+  git init -q --bare "$tmp/origin.git"; git remote add origin "$tmp/origin.git"
+  for s in remote-same remote-ahead; do
+    "$BASH" "$SELF" new "$s" >/dev/null
+    echo "$s" > "$tmp/demo-$s/r"; git -C "$tmp/demo-$s" add r
+    git -C "$tmp/demo-$s" -c user.name=t -c user.email=t@t commit -qm "$s"
+    git -C "$tmp/demo-$s" push -q origin "feat/$s"
+    git merge -q --ff-only "feat/$s"
+  done
+  git -C "$tmp/demo-remote-ahead" -c user.name=t -c user.email=t@t commit -q --allow-empty -m later
+  git -C "$tmp/demo-remote-ahead" push -q origin feat/remote-ahead
+  git -C "$tmp/demo-remote-ahead" reset -q --hard HEAD~1
+  "$BASH" "$SELF" "done" remote-same >/dev/null && "$BASH" "$SELF" "done" remote-ahead >/dev/null
+  ! git ls-remote --exit-code --heads origin feat/remote-same >/dev/null || die "selftest: merged remote branch was kept"
+  git ls-remote --exit-code --heads origin feat/remote-ahead >/dev/null || die "selftest: a remote branch with more commits was removed"
+  git remote remove origin
 
   "$BASH" "$SELF" new merged >/dev/null
   echo d > "$tmp/demo-merged/a"
