@@ -19,8 +19,8 @@ Until 0.12 AgentKeel was a Claude Code plugin with four hooks, task declarations
 ownership and a fail-closed MCP bridge. It was retired on 2026-10-21 because it created worktrees
 nobody asked for and made two agents in one tree impossible. The review that led here, with the
 evidence and the before/after architecture, is [docs/keel-simplification-review.html](docs/keel-simplification-review.html).
-The current release is [v1.1.1](https://github.com/hishamalward/agentkeel/releases/tag/v1.1.1): `workstream done` accepts a merged pull request, and the
-repository keeps one skill, `workstream`.
+The current release is [v1.2.0](https://github.com/hishamalward/agentkeel/releases/tag/v1.2.0): `merge-when-green` merges a pull request only after its
+checks pass on the exact head.
 The `v0.12.0` tag preserves the last hook-based release; it does not contain the 1.0 rewrite.
 
 ## What you get
@@ -28,6 +28,7 @@ The `v0.12.0` tag preserves the last hook-based release; it does not contain the
 | File | What it is |
 |---|---|
 | `bin/workstream` | The script: `new`, `ls`, `done`, `selftest`. Bash and git only. |
+| `bin/merge-when-green` | Optional. Waits for the checks on the exact PR head, then squash-merges that head. Bash and `gh`. |
 | `skills/workstream/SKILL.md` | The agent's doorway: when to open a tree and which resources to attach. |
 | `templates/AGENTS-section.md` | The convention, ready to paste into `AGENTS.md` or `CLAUDE.md`. |
 | `templates/claude-settings-snippet.json` | Native Claude Code deny/ask rules that replace the old guards. |
@@ -37,9 +38,19 @@ The `v0.12.0` tag preserves the last hook-based release; it does not contain the
 Copy one file into your repository and make it executable:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hishamalward/agentkeel/v1.1.1/bin/workstream -o scripts/workstream
+curl -fsSL https://raw.githubusercontent.com/hishamalward/agentkeel/v1.2.0/bin/workstream -o scripts/workstream
 chmod +x scripts/workstream
 scripts/workstream selftest
+```
+
+Optional, for a repository with no branch protection (there `gh pr merge --auto` merges at once,
+before the checks end):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hishamalward/agentkeel/v1.2.0/bin/merge-when-green -o scripts/merge-when-green
+chmod +x scripts/merge-when-green
+scripts/merge-when-green 42            # waits for all checks of PR 42, then squash-merges that head
+MERGE_CHECK=ci scripts/merge-when-green 42   # waits for the one check run named "ci"
 ```
 
 Then paste `templates/AGENTS-section.md` into your `AGENTS.md`, and the deny/ask rules from

@@ -19,6 +19,8 @@
   an artifact.
 - Coding work keeps its spec and progress pages in the tree's root-level `doc/`. Rewrite
   progress in place.
-- Ship: `gh pr create`, wait for CI, then `gh pr merge --auto --squash`. Never push `main`.
+- Ship: `gh pr create`, then `scripts/merge-when-green <pr>` (it waits for the checks and merges
+  that exact head). Do not use `gh pr merge --auto` in a repository with no branch protection: it
+  merges at once. Never push `main`.
   After the PR merges, run `scripts/workstream done <slug>`.
 - Bugs: find the root cause, record a failing check first, change one thing at a time.
