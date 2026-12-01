@@ -28,8 +28,6 @@ The `v0.12.0` tag preserves the last hook-based release; it does not contain the
 |---|---|
 | `bin/workstream` | The script: `new`, `ls`, `done`, `selftest`. Bash and git only. |
 | `skills/workstream/SKILL.md` | The agent's doorway: when to open a tree and which resources to attach. |
-| `skills/review-page/SKILL.md` | Ask the agent for visual HTML pages instead of prose. |
-| `skills/debugging/SKILL.md` | Root cause first, failing check first, one change at a time. |
 | `templates/AGENTS-section.md` | The convention, ready to paste into `AGENTS.md` or `CLAUDE.md`. |
 | `templates/claude-settings-snippet.json` | Native Claude Code deny/ask rules that replace the old guards. |
 
@@ -44,8 +42,8 @@ scripts/workstream selftest
 ```
 
 Then paste `templates/AGENTS-section.md` into your `AGENTS.md`, and the deny/ask rules from
-`templates/claude-settings-snippet.json` into `~/.claude/settings.json`. For the skills, symlink
-the three folders into `~/.claude/skills/`, or install the repository as a Claude Code plugin
+`templates/claude-settings-snippet.json` into `~/.claude/settings.json`. For the skill, symlink
+`skills/workstream` into `~/.claude/skills/`, or install the repository as a Claude Code plugin
 (skills only, no hooks):
 
 ```bash
