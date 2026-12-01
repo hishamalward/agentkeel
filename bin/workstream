@@ -2,7 +2,7 @@
 # workstream: one git worktree per stream of work, as a sibling of the repository.
 #   workstream new <slug> [--type feat] [--base main] [--service NAME ...] [--prepare]
 #   workstream ls
-#   workstream done <slug> [--force]
+#   workstream done <slug> [--force]     (a PR merged with the same head needs no --force; needs gh)
 #   workstream selftest
 # The path is computed from the repository root, never from the shell's cwd, so a tree can
 # never be nested. Runtime resources are attached only when --service/--prepare is given and
@@ -76,6 +76,13 @@ cmd_ls() {
   while read -r w b; do printf '%-48s %-32s slot %s\n' "$w" "$b" "$(slot_of "$w")"; done
 }
 
+pr_merged() {  # true when the host reports a merged PR of this branch with exactly this head commit
+  local path="$1" branch="$2"
+  [ -n "$branch" ] && command -v gh >/dev/null 2>&1 || return 1
+  (cd "$path" && gh pr list --head "$branch" --state merged --json headRefOid --jq '.[].headRefOid' 2>/dev/null) \
+    | grep -qx "$(git -C "$path" rev-parse HEAD)"
+}
+
 cmd_done() {
   local slug="${1:-}"; shift || true
   [ -n "$slug" ] || die "usage: workstream done <slug> [--force]"
@@ -90,7 +97,12 @@ cmd_done() {
   local ahead; ahead=$(git -C "$path" rev-list --count "$base..HEAD")
   local base_tree head_tree
   base_tree=$(git -C "$path" rev-parse "$base^{tree}"); head_tree=$(git -C "$path" rev-parse 'HEAD^{tree}')
-  if [ -z "$force" ] && { [ "$dirty" -gt 0 ] || { [ "$ahead" -gt 0 ] && [ "$base_tree" != "$head_tree" ]; }; }; then
+  # A squash merge that the base has moved past matches neither commits nor content: ask the host.
+  local merged=""
+  if [ -z "$force" ] && [ "$dirty" -eq 0 ] && [ "$ahead" -gt 0 ] && [ "$base_tree" != "$head_tree" ] && pr_merged "$path" "$branch"; then
+    merged=1; echo "  PR of $branch is merged with this head"
+  fi
+  if [ -z "$force" ] && [ -z "$merged" ] && { [ "$dirty" -gt 0 ] || { [ "$ahead" -gt 0 ] && [ "$base_tree" != "$head_tree" ]; }; }; then
     die "refusing: $branch has $ahead commit(s) not on $base and $dirty modified file(s). Merge the PR first, or: workstream done $slug --force"
   fi
   if [ "$(slot_of "$path")" != "-" ] && [ -x "$p/scripts/agent-slots" ]; then
@@ -101,6 +113,9 @@ cmd_done() {
   # Squash merges have different commit IDs; content was checked before removing the tree.
   if [ -n "$force" ] || [ "$ahead" -gt 0 ]; then delete=-D; fi
   if [ -n "$branch" ]; then git -C "$p" branch "$delete" "$branch"; fi
+  if [ -n "$merged" ] && git -C "$p" ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+    git -C "$p" push -q origin --delete "$branch" && echo "  removed origin/$branch"
+  fi
   echo "✓ removed $path${branch:+ and branch $branch}"
 }
 
@@ -151,6 +166,18 @@ SLOT
   rm "$tmp/demo-squash/untracked"
   "$BASH" "$SELF" "done" squash >/dev/null
   [ ! -d "$tmp/demo-squash" ] && ! git show-ref --verify --quiet refs/heads/feat/squash || die "selftest: squash cleanup"
+
+  # a merged PR whose base moved on: neither commits nor content match, the host's answer decides
+  "$BASH" "$SELF" new hosted >/dev/null
+  echo e > "$tmp/demo-hosted/h"
+  git -C "$tmp/demo-hosted" add h
+  git -C "$tmp/demo-hosted" -c user.name=t -c user.email=t@t commit -qm hosted
+  mkdir "$tmp/bin"; printf '#!/bin/sh\ncat "%s/gh-out"\n' "$tmp" > "$tmp/bin/gh"; chmod +x "$tmp/bin/gh"
+  echo 0000 > "$tmp/gh-out"
+  ! PATH="$tmp/bin:$PATH" "$BASH" "$SELF" "done" hosted >/dev/null 2>&1 || die "selftest: done trusted a PR with a different head"
+  git -C "$tmp/demo-hosted" rev-parse HEAD > "$tmp/gh-out"
+  PATH="$tmp/bin:$PATH" "$BASH" "$SELF" "done" hosted >/dev/null
+  [ ! -d "$tmp/demo-hosted" ] && ! git show-ref --verify --quiet refs/heads/feat/hosted || die "selftest: merged PR cleanup"
 
   "$BASH" "$SELF" new merged >/dev/null
   echo d > "$tmp/demo-merged/a"
