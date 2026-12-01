@@ -19,7 +19,8 @@ Until 0.12 AgentKeel was a Claude Code plugin with four hooks, task declarations
 ownership and a fail-closed MCP bridge. It was retired on 2026-10-21 because it created worktrees
 nobody asked for and made two agents in one tree impossible. The review that led here, with the
 evidence and the before/after architecture, is [docs/keel-simplification-review.html](docs/keel-simplification-review.html).
-The skills-only release is [v1.0.0](https://github.com/hishamalward/agentkeel/releases/tag/v1.0.0).
+The current release is [v1.1.0](https://github.com/hishamalward/agentkeel/releases/tag/v1.1.0): `workstream done` accepts a merged pull request, and the
+repository keeps one skill, `workstream`.
 The `v0.12.0` tag preserves the last hook-based release; it does not contain the 1.0 rewrite.
 
 ## What you get
@@ -36,7 +37,7 @@ The `v0.12.0` tag preserves the last hook-based release; it does not contain the
 Copy one file into your repository and make it executable:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hishamalward/agentkeel/v1.0.0/bin/workstream -o scripts/workstream
+curl -fsSL https://raw.githubusercontent.com/hishamalward/agentkeel/v1.1.0/bin/workstream -o scripts/workstream
 chmod +x scripts/workstream
 scripts/workstream selftest
 ```
