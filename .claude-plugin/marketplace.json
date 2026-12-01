@@ -11,7 +11,7 @@
       "displayName": "AgentKeel",
       "source": "./",
       "description": "One worktree per stream of work, as a script and a convention. Skills only, no hooks.",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "author": {
         "name": "Hisham Al-Ward"
       },

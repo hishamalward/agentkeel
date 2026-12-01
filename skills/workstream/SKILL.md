@@ -47,5 +47,6 @@ State the choice in your first update and why.
 
 ## Ship and close
 
-`gh pr create`, wait for CI, `gh pr merge --auto --squash`. Never push `main`. After the PR
+`gh pr create`, then `scripts/merge-when-green <pr>` if the repository has it (it waits for the checks
+and merges that exact head); otherwise wait for CI and `gh pr merge --squash`. Never push `main`. After the PR
 merges: `scripts/workstream done <slug>`.
