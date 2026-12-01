@@ -12,8 +12,9 @@
   Commit with explicit paths, never `git commit -a`.
 - `scripts/workstream ls` shows every tree with its branch and slot. `scripts/workstream done
   <slug>` releases the slot and removes the tree and branch. It requires a clean tree and commits
-  already on the local base or exactly matching committed content after a squash merge. Update
-  the local base first. Inspect remaining differences before using `--force`.
+  already on the local base, exactly matching committed content after a squash merge, or a PR
+  that GitHub reports as merged with the same head (it then also removes the remote branch).
+  Inspect remaining differences before using `--force`.
 - Reviews, audits and questions: no tree, no tracked edits. Reply with HTML in the scratchpad or
   an artifact.
 - Coding work keeps its spec and progress pages in the tree's root-level `doc/`. Rewrite
