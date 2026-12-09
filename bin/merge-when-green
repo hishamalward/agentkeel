@@ -2,7 +2,7 @@
 # merge-when-green <pr> [--dry-run]: wait for the checks on the exact PR head, then squash-merge that head.
 # Without branch protection `gh pr merge --auto` merges at once, before the checks end. This script is the wait.
 #   MERGE_CHECK=<name>  wait for this one check run (the gate of the repository). Not set: wait for all checks.
-#   MERGE_TIMEOUT=<s>   stop after this many seconds (default 2400)
+#   MERGE_TIMEOUT=<s>   timeout when waiting for a named check (default 2400 seconds)
 #   merge-when-green selftest
 set -euo pipefail
 CHECK=${MERGE_CHECK:-}

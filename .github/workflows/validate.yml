@@ -11,7 +11,7 @@ jobs:
       - run: sudo apt-get install -y shellcheck && shellcheck -S warning bin/workstream bin/merge-when-green
       - run: /bin/bash bin/workstream selftest
       - run: /bin/bash bin/merge-when-green selftest
-      - name: Validate plugin metadata
+      - name: Validate plugin metadata and README release links
         run: |
           python3 - <<'PY'
           import json
@@ -21,7 +21,12 @@ jobs:
           marketplace = json.loads(Path('.claude-plugin/marketplace.json').read_text())
           agents = json.loads(Path('.agents/plugins/marketplace.json').read_text())
           assert codex['version'] == claude['version'] == marketplace['plugins'][0]['version']
-          assert codex['description'] == claude['description'] == marketplace['plugins'][0]['description'] == agents['plugins'][0]['description']
+          assert codex['description'] == claude['description'] == marketplace['description'] == marketplace['plugins'][0]['description'] == agents['plugins'][0]['description']
+          tag = 'v' + codex['version']
+          readme = Path('README.md').read_text()
+          assert f"AgentKeel [{tag}]({codex['repository']}/releases/tag/{tag})" in readme, 'README release differs from plugin version'
+          for script in ('workstream', 'merge-when-green'):
+              assert f'https://raw.githubusercontent.com/hishamalward/agentkeel/{tag}/bin/{script}' in readme, f'Check the README download URL for {script}'
           assert 'hooks' not in codex and 'hooks' not in claude
           assert Path(codex['skills']).is_dir()
           PY
