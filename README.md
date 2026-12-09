@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/261005-brand-banner-dark-asset.svg">
-    <img src="docs/261005-brand-banner-light-asset.svg" width="100%" alt="AgentKeel: one script, one convention, no hooks.">
+    <img src="docs/261005-brand-banner-light-asset.svg" width="100%" alt="AgentKeel — One worktree per stream of work">
   </picture>
 </p>
 
@@ -10,24 +10,20 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f5bd3" alt="License: MIT"></a>
 </p>
 
-AgentKeel 1.0 is one bash script and one convention for working with coding agents in git
-worktrees. Each stream of work gets a worktree that is a sibling of the repository; any number of
-agents may share it; runtime resources are attached only when the work needs them. There are no
-hooks, no task records, no permissions to declare and nothing running in the background.
+AgentKeel [v1.2.0](https://github.com/hishamalward/agentkeel/releases/tag/v1.2.0) gives each
+stream of work its own Git worktree beside the repository. Agents can share the tree and attach
+runtime resources when needed. The optional `merge-when-green` script waits for pull request
+checks, then squash-merges the checked commit.
 
-Until 0.12 AgentKeel was a Claude Code plugin with four hooks, task declarations, worktree
-ownership and a fail-closed MCP bridge. It was retired on 2026-10-21 because it created worktrees
-nobody asked for and made two agents in one tree impossible. The review that led here, with the
-evidence and the before/after architecture, is [docs/keel-simplification-review.html](docs/keel-simplification-review.html).
-The current release is [v1.2.0](https://github.com/hishamalward/agentkeel/releases/tag/v1.2.0): `merge-when-green` merges a pull request only after its
-checks pass on the exact head.
-The `v0.12.0` tag preserves the last hook-based release; it does not contain the 1.0 rewrite.
+The last release with lifecycle hooks was `v0.12.0`. The 1.0 rewrite retired task declarations
+and worktree ownership so agents could choose when to open a tree and share it.
+See the [October 2026 design review](docs/keel-simplification-review.html) for the original design and migration.
 
 ## What you get
 
 | File | What it is |
 |---|---|
-| `bin/workstream` | The script: `new`, `ls`, `done`, `selftest`. Bash and git only. |
+| `bin/workstream` | Create, list, and close worktrees with `new`, `ls`, and `done`. Run `selftest` to check the installation. Uses Bash and Git, with optional GitHub CLI and AgentSlots integration. |
 | `bin/merge-when-green` | Optional. Waits for the checks on the exact PR head, then squash-merges that head. Bash and `gh`. |
 | `skills/workstream/SKILL.md` | The agent's doorway: when to open a tree and which resources to attach. |
 | `templates/AGENTS-section.md` | The convention, ready to paste into `AGENTS.md` or `CLAUDE.md`. |
@@ -35,16 +31,17 @@ The `v0.12.0` tag preserves the last hook-based release; it does not contain the
 
 ## Install
 
-Copy one file into your repository and make it executable:
+From your repository root, install the worktree script and run its self-test.
 
 ```bash
+mkdir -p scripts
 curl -fsSL https://raw.githubusercontent.com/hishamalward/agentkeel/v1.2.0/bin/workstream -o scripts/workstream
 chmod +x scripts/workstream
 scripts/workstream selftest
 ```
 
-Optional, for a repository with no branch protection (there `gh pr merge --auto` merges at once,
-before the checks end):
+To wait for checks in a repository without required checks on the base branch, also install
+`merge-when-green`. It uses the GitHub CLI (`gh`).
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hishamalward/agentkeel/v1.2.0/bin/merge-when-green -o scripts/merge-when-green
@@ -75,20 +72,23 @@ scripts/workstream done weekly-recap                      # after the PR merges
 - The path is computed from the repository root, never from the shell's cwd, so a tree can never
   end up nested inside another. The sibling prefix comes from `AGENT_WORKTREE_PREFIX` in
   `.agent-slots.conf` when present, otherwise `<repo-name>-`.
-- `--service` and `--prepare` are passed through to [AgentSlots](https://github.com/hishamalward/agent-slots)
-  (`scripts/agent-slots attach`) when the repository has it. Without them the tree is bare.
-- `done` releases the slot, then removes the tree and branch. It requires a clean tree and either
-  commits already on the local base branch or exactly matching committed content (a squash merge).
-  Update your local base after merging. If the base has since changed and the content differs,
-  cleanup still refuses; inspect the differences before using `--force`, which also permits
-  deleting uncommitted work.
+- To attach runtime resources, install [AgentSlots](https://github.com/hishamalward/agent-slots)
+  in the repository and pass `--service` or `--prepare`. If the helper is missing, `new`
+  creates the worktree and reports that it could not attach a runtime.
+- After merging, update the local base branch and run `done`. It accepts a clean worktree when
+  its commits are on the local base, its committed files match the base exactly, or `gh` finds
+  a merged PR for the branch with the same head commit.
+- `done` releases any attached slot, removes the worktree and local branch, and deletes the
+  branch on `origin` if its tip still matches the worktree head. Inspect any remaining changes
+  before using `--force`. Forced cleanup can discard local work and leaves the remote branch in place.
 
 ## The convention
 
 Work where you were launched. Open a new tree only when the user asks for a new stream or when
 you are on `main` with code to change. Reviews and questions get no tree. Ship with a pull
-request and `gh pr merge --auto`; protect `main` with a GitHub ruleset, not with a hook. The full
-text is in `templates/AGENTS-section.md`.
+request. Use `scripts/merge-when-green <pr>` when installed, or wait for CI to pass before
+merging. Protect `main` with a GitHub ruleset. The full convention is in
+[the agent instructions template](templates/AGENTS-section.md).
 
 ## License
 

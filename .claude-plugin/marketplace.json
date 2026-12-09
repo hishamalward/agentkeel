@@ -4,13 +4,13 @@
     "name": "Hisham Al-Ward",
     "url": "https://github.com/hishamalward"
   },
-  "description": "One worktree per stream of work, as a script and a convention. Skills only, no hooks.",
+  "description": "One Git worktree per stream of work, with an optional script to merge pull requests after checks pass. The plugin provides the workstream skill.",
   "plugins": [
     {
       "name": "agentkeel",
       "displayName": "AgentKeel",
       "source": "./",
-      "description": "One worktree per stream of work, as a script and a convention. Skills only, no hooks.",
+      "description": "One Git worktree per stream of work, with an optional script to merge pull requests after checks pass. The plugin provides the workstream skill.",
       "version": "1.2.0",
       "author": {
         "name": "Hisham Al-Ward"

@@ -20,17 +20,20 @@ Nothing is declared or recorded; the worktree is the only state.
 ## Commands
 
 ```
-scripts/workstream new <slug> [--type feat|fix|chore|docs|design|test|refactor] [--service NAME ...] [--prepare]
+scripts/workstream new <slug> [--type TYPE] [--base REF] [--service NAME ...] [--prepare]
 scripts/workstream ls
 scripts/workstream done <slug> [--force]
 ```
 
 `new` computes the path from the repository root (never from the shell cwd), so trees are never
-nested. It attaches an AgentSlots slot only when you pass `--service` or `--prepare`; the default
-is a bare tree. `done` releases the slot, then removes the tree and branch. It requires a clean
-tree and commits already on the local base or exactly matching committed content after a squash
-merge. Update the local base first. If it has since changed, inspect the remaining differences
-before using `--force`, which also permits deleting uncommitted work.
+nested. Pass `--service` or `--prepare` to attach an AgentSlots runtime when installed.
+
+After merging, update the local base. `done` accepts a clean worktree when its commits are on
+the local base, its committed files match the base exactly, or `gh` finds a merged PR for the
+branch with the same head commit. It releases any attached slot, removes the tree and local
+branch, and deletes the branch on `origin` if its tip matches the worktree head. Inspect any
+remaining changes before using `--force`, which can discard local work and leaves the remote
+branch in place.
 
 ## Choose resources from the ask
 

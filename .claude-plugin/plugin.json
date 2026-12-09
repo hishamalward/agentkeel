@@ -1,7 +1,7 @@
 {
   "name": "agentkeel",
   "version": "1.2.0",
-  "description": "One worktree per stream of work, as a script and a convention. Skills only, no hooks.",
+  "description": "One Git worktree per stream of work, with an optional script to merge pull requests after checks pass. The plugin provides the workstream skill.",
   "author": {
     "name": "Hisham Al-Ward"
   },

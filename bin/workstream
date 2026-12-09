@@ -5,8 +5,8 @@
 #   workstream done <slug> [--force]     (a PR merged with the same head needs no --force; needs gh)
 #   workstream selftest
 # The path is computed from the repository root, never from the shell's cwd, so a tree can
-# never be nested. Runtime resources are attached only when --service/--prepare is given and
-# the repository has scripts/agent-slots (AgentSlots); otherwise the tree is bare.
+# never be nested. Request runtime resources with --service or --prepare. If scripts/agent-slots
+# is missing, new creates the worktree and exits with an error when resources were requested.
 set -euo pipefail
 SELF=$(cd "$(dirname "$0")" && pwd -P)/$(basename "$0")
 
