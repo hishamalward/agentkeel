@@ -10,6 +10,21 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f5bd3" alt="License: MIT"></a>
 </p>
 
+## Retired · use [AgentSlots](https://github.com/hishamalward/agentslots)
+
+AgentSlots now handles Git worktrees, optional runtime services and checked PR merges.
+Follow the [AgentSlots quickstart](https://github.com/hishamalward/agentslots/blob/main/QUICKSTART.md)
+and use its `slots` skill. This repository preserves prior releases and their history.
+
+| Previous command | Current command |
+| --- | --- |
+| `scripts/workstream new`, `ls`, `done` | `scripts/slots new`, `ls`, `done` |
+| `scripts/merge-when-green 42` | `scripts/slots merge 42` |
+| `scripts/agent-slots attach` | `scripts/slots attach` |
+
+<details>
+<summary>Historical 1.2.0 documentation</summary>
+
 AgentKeel [v1.2.0](https://github.com/hishamalward/agentkeel/releases/tag/v1.2.0) gives each
 stream of work its own Git worktree beside the repository. Agents can share the tree and attach
 runtime resources when needed. The optional `merge-when-green` script waits for pull request
@@ -93,3 +108,5 @@ merging. Protect `main` with a GitHub ruleset. The full convention is in
 ## License
 
 MIT.
+
+</details>
